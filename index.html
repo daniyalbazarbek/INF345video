@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship It — End to End · INF345 DevOps Capstone</title>
+<meta name="description" content="The notes API, shipped end to end: hardened image, Compose stack, Ansible role, Molecule test and a release pipeline. A six minute walkthrough, split into pipeline stages you can jump between.">
+<meta name="theme-color" content="#070c16">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="Ship It — End to End">
+<meta property="og:description" content="INF345 DevOps capstone: the notes API shipped end to end. Watch the run, stage by stage.">
+<meta property="og:image" content="assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ship It — End to End">
+<meta name="twitter:description" content="INF345 DevOps capstone: the notes API shipped end to end.">
+<meta name="twitter:image" content="assets/og-image.jpg">
+
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="topbar">
+  <span class="brand"><span class="brand-dot" aria-hidden="true"></span>INF345 · DevOps · Capstone</span>
+  <span class="topbar-mid" aria-hidden="true">run&nbsp;#6</span>
+  <a class="topbar-link" href="https://github.com/daniyalbazarbek" target="_blank" rel="noopener">
+    github
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</header>
+
+<main class="wrap">
+
+  <header class="page-head">
+    <p class="eyebrow">INF345 · DevOps · final project</p>
+    <h1>Ship It <span class="dash">—</span> <span class="accent">End to End</span></h1>
+    <p class="page-sub">notes API · Docker · Ansible · GitHub Actions</p>
+  </header>
+
+  <section class="player-card" id="playerCard" aria-label="Capstone video">
+    <div class="card-head">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="card-title">notes-api <span class="dim">—</span> capstone/release</span>
+      <span class="run-state" id="runState"><i aria-hidden="true"></i><span id="runStateText">production</span></span>
+    </div>
+
+    <div class="video-shell">
+      <video id="video" poster="assets/poster.jpg" preload="metadata" playsinline
+             aria-label="Ship It — End to End, six minute capstone walkthrough">
+        <source src="video/inf345-capstone-en.mp4" type="video/mp4">
+        <p class="video-fallback">
+          Your browser cannot play this video.
+          <a href="video/inf345-capstone-en.mp4">Download the MP4</a>.
+        </p>
+      </video>
+
+      <button class="big-play" id="bigPlay" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor"/></svg>
+        <span class="bp-label">Play the run</span>
+        <span class="big-play-time">06:06</span>
+      </button>
+    </div>
+
+    <div class="controls" id="controls">
+      <button class="ctl play" id="playBtn" type="button" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8v10.4L13 8 4 2.8Z" fill="currentColor"/></svg>
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+      </button>
+
+      <span class="time" id="timeNow">00:00</span>
+
+      <div class="scrub">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Seek">
+        <span class="scrub-tip" id="scrubTip" aria-hidden="true">00:00</span>
+      </div>
+
+      <span class="time dim" id="timeEnd">06:06</span>
+
+      <button class="ctl" id="muteBtn" type="button" aria-label="Mute">
+        <svg class="i-vol" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2.2L9 3v10L5.2 10H3z" fill="currentColor"/><path d="M11 5.6a3.4 3.4 0 0 1 0 4.8M12.8 4a5.8 5.8 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <svg class="i-mute" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6h2.2L9 3v10L5.2 10H3z" fill="currentColor"/><path d="m11 6 3.5 4M14.5 6 11 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+
+      <button class="ctl" id="fsBtn" type="button" aria-label="Fullscreen">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <ol class="runlog" id="runlog" aria-label="Deployment log"></ol>
+  </section>
+
+  <section class="stages-block" aria-labelledby="stagesTitle">
+    <div class="rail-head">
+      <h2 id="stagesTitle">Chapters</h2>
+      <span>click to jump · hover for its frame</span>
+    </div>
+
+    <div class="pipeline" id="pipeline">
+      <button class="stage" type="button" data-start="0" data-name="test" data-title="Intro — Ship it end to end" data-thumb="assets/thumb-01.jpg">
+        <span class="stage-top"><span class="stage-num">01</span><span class="stage-time">00:00</span></span>
+        <span class="stage-name">test</span>
+        <span class="stage-sub">Ship it end to end</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+      <button class="stage" type="button" data-start="38.7" data-name="build" data-title="What was built" data-thumb="assets/thumb-02.jpg">
+        <span class="stage-top"><span class="stage-num">02</span><span class="stage-time">00:38</span></span>
+        <span class="stage-name">build</span>
+        <span class="stage-sub">What was built</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+      <button class="stage" type="button" data-start="98.3" data-name="deploy-staging" data-title="Question 1 — the database password" data-thumb="assets/thumb-03.jpg">
+        <span class="stage-top"><span class="stage-num">03</span><span class="stage-time">01:38</span></span>
+        <span class="stage-name">deploy-staging</span>
+        <span class="stage-sub">Q1 — the database password</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+      <button class="stage" type="button" data-start="177.5" data-name="publish" data-title="Question 2 — changed=0" data-thumb="assets/thumb-04.jpg">
+        <span class="stage-top"><span class="stage-num">04</span><span class="stage-time">02:57</span></span>
+        <span class="stage-name">publish</span>
+        <span class="stage-sub">Q2 — changed=0</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+      <button class="stage" type="button" data-start="241.8" data-name="deploy-production" data-title="Question 3 — service healthy" data-thumb="assets/thumb-05.jpg">
+        <span class="stage-top"><span class="stage-num">05</span><span class="stage-time">04:01</span></span>
+        <span class="stage-name">deploy-production</span>
+        <span class="stage-sub">Q3 — service healthy</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+      <button class="stage" type="button" data-start="316" data-name="smoke" data-title="Pipeline and what is next" data-thumb="assets/thumb-06.jpg">
+        <span class="stage-top"><span class="stage-num">06</span><span class="stage-time">05:16</span></span>
+        <span class="stage-name">smoke</span>
+        <span class="stage-sub">Pipeline &amp; what is next</span>
+        <span class="stage-fill" aria-hidden="true"></span>
+      </button>
+    </div>
+  </section>
+
+  <details class="notes">
+    <summary>
+      <span class="notes-icon" aria-hidden="true"></span>
+      <span class="notes-title">Notes — stack, questions, next steps</span>
+      <span class="notes-hint" aria-hidden="true"></span>
+    </summary>
+
+    <div class="notes-body">
+      <section class="built" aria-labelledby="builtTitle">
+        <div class="section-head">
+          <p class="eyebrow">The stack</p>
+          <h2 id="builtTitle">What was built</h2>
+          <p class="section-note">Four moving parts, one release path.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <header><h3>Containerfile</h3><span class="tag">2 stages</span></header>
+            <pre><code><span class="k">build</span>  python:3.12-slim
+       pip install -r requirements-app.txt
+       <span class="c">→ /opt/venv</span>
+<span class="k">final</span>  python:3.12-slim
+       COPY --from=build /opt/venv
+       USER 10001
+       HEALTHCHECK /health</code></pre>
+            <p class="card-note">No pip, no compilers, no root in the runtime image.</p>
+          </article>
+
+          <article class="card">
+            <header><h3>Docker Compose stack</h3><span class="tag">local + role templates</span></header>
+            <ul class="rows">
+              <li><span class="pill">app</span> gunicorn <span class="arrow">:8080 →</span> <span class="pill teal">:21705</span></li>
+              <li><span class="pill">db</span> postgres:17-alpine</li>
+              <li><span class="pill">network</span> notes</li>
+              <li><span class="pill amber">volume</span> pgdata</li>
+              <li><span class="pill">health</span> pg_isready</li>
+            </ul>
+            <p class="card-note">DATABASE_URL is injected by the role — one network, one named volume, nothing hard-coded.</p>
+          </article>
+
+          <article class="card">
+            <header><h3>Ansible role</h3><span class="tag">one role · two inventories</span></header>
+            <ul class="kv">
+              <li><span>defaults</span><code>notes_image · notes_image_tag · notes_port</code></li>
+              <li><span>templates</span><code>compose.yml.j2 · env.j2 (0600)</code></li>
+              <li><span>compose_v2</span><code>state: present · pull: missing</code></li>
+              <li><span>uri</span><code>/health until 200 · changed_when: false</code></li>
+            </ul>
+            <p class="card-note">staging <b>:21705</b> / tag <b>staging</b> · production <b>:26705</b> / tag <b>v*</b></p>
+          </article>
+
+          <article class="card">
+            <header><h3>GitHub Actions</h3><span class="tag amber">main · v* tags</span></header>
+            <ul class="rows tight">
+              <li><span class="pill pink">test</span> ruff · pytest <span class="c">--cov-fail-under=80</span></li>
+              <li><span class="pill">build</span> docker build · smoke /health · Trivy</li>
+              <li><span class="pill">deploy-staging</span> molecule test · playbook · curl</li>
+              <li><span class="pill teal">publish</span> GHCR <span class="c">→</span> deploy-production</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="questions" aria-labelledby="qTitle">
+        <div class="section-head">
+          <p class="eyebrow">Defence</p>
+          <h2 id="qTitle">Three questions</h2>
+          <p class="section-note">The parts that were actually hard.</p>
+        </div>
+
+        <div class="q-list">
+          <article class="q">
+            <span class="q-num">Q1</span>
+            <div class="q-body">
+              <h3>Where does the database password come from?</h3>
+              <p>Two secrets, two owners. <code>GITHUB_TOKEN</code> exists only for the GHCR publish job; the database password is generated per environment by the playbook, written to the stack directory on first use and reused afterwards — it never enters GitHub secrets.</p>
+            </div>
+            <button class="jump" type="button" data-start="98.3">01:38 →</button>
+          </article>
+
+          <article class="q">
+            <span class="q-num">Q2</span>
+            <div class="q-body">
+              <h3>Why does the second playbook run show <code>changed=0</code>?</h3>
+              <p>Idempotence: the same playbook brings the machine to the same state without doing the work twice. Templates, the compose module and the health check all report “no change” on a converged host.</p>
+            </div>
+            <button class="jump" type="button" data-start="177.5">02:57 →</button>
+          </article>
+
+          <article class="q">
+            <span class="q-num">Q3</span>
+            <div class="q-body">
+              <h3>How do you know the service is healthy?</h3>
+              <p>On a cold start Postgres must prepare its data directory before the app connects, so the app waits on <code>depends_on: condition: service_healthy</code>. Molecule asserts the same thing in CI — tests, not just one <code>curl</code>.</p>
+            </div>
+            <button class="jump" type="button" data-start="241.8">04:01 →</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="next" aria-labelledby="nextTitle">
+        <div class="section-head">
+          <p class="eyebrow">Honest scope</p>
+          <h2 id="nextTitle">Pipeline and what is next</h2>
+        </div>
+
+        <div class="next-grid">
+          <article class="card flat">
+            <header><h3>Pipeline</h3></header>
+            <p class="flow">test <span>→</span> build <span>→</span> deploy-staging <span>→</span> smoke</p>
+            <p class="flow">publish <span>→</span> deploy-production <span>→</span> smoke</p>
+            <p class="card-note">Push to <code>main</code> deploys staging, a <code>v*</code> tag publishes to GHCR and deploys production. Each box is one job in <code>.github/workflows/ci.yml</code>.</p>
+          </article>
+
+          <article class="card flat">
+            <header><h3>Still missing</h3></header>
+            <ul class="rows tight">
+              <li><span class="pill">digest pinning</span></li>
+              <li><span class="pill">image signing / SBOM</span></li>
+              <li><span class="pill">secret manager</span></li>
+              <li><span class="pill">TLS + network policy</span></li>
+            </ul>
+            <p class="card-note">Deliberate trade-off: a generated password and a runner-local production are enough for the course — not for a public service.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </details>
+</main>
+
+<footer class="footer">
+  <span class="footer-author">Daniyal Bazarbek</span>
+  <a href="https://github.com/daniyalbazarbek" target="_blank" rel="noopener">github ↗</a>
+  <span class="footer-keys" aria-hidden="true">
+    <span>space</span> play
+    <span>1–6</span> chapter
+    <span>← →</span> ±5 s
+    <span>f</span> fullscreen
+  </span>
+</footer>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-window">
+    <div class="boot-head">
+      <span class="win-dots"><i></i><i></i><i></i></span>
+      <span class="boot-title">capstone@release: ~/notes-api</span>
+    </div>
+    <div class="boot-log" id="bootLog"></div>
+  </div>
+  <button class="boot-skip" id="bootSkip" type="button" tabindex="-1" aria-hidden="true">skip ⏎</button>
+</div>
+
+<div class="stage-preview" id="stagePreview" aria-hidden="true">
+  <img alt="" width="320" height="180">
+  <span></span>
+</div>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
